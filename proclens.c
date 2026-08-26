@@ -703,14 +703,13 @@ int main(int argc, char **argv) {
         }
 
         static int last_interval = -1;
-        if (ui.interval_idx != last_interval) {
-            last_interval = ui.interval_idx;
-            timeout((int)(intervals[ui.interval_idx] * 1000));
-        }
-
         unsigned long long h = snap_hash(view, display_n, total_ram, &ui);
         if (resized || h != last_hash) {
             last_hash = h;
+            if (ui.interval_idx != last_interval) {
+                last_interval = ui.interval_idx;
+                timeout((int)(intervals[ui.interval_idx] * 1000));
+            }
             render_ui(view, display_n, total_ram, &ui, maxy, maxx);
         }
 
