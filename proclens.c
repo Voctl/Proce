@@ -112,14 +112,12 @@ static int parse_proc(int pid, Process *restrict p) {
     char *rp = lp ? strrchr(lp + 1, ')') : NULL;
     if (unlikely(!lp || !rp)) return -1;
 
-    int n = 0;
     const char *v = lp + 1;
-    while (n < NAME_MAX_LEN && v + n < rp) {
-        p->name[n] = v[n];
-        n++;
-    }
-    if (unlikely(n == 0)) return -1;
-    p->name[n] = '\0';
+    size_t name_len = (size_t)(rp - v);
+    if (unlikely(name_len == 0)) return -1;
+    if (name_len > NAME_MAX_LEN) name_len = NAME_MAX_LEN;
+    memcpy(p->name, v, name_len);
+    p->name[name_len] = '\0';
 
     const char *q = rp + 1;
     unsigned long utime = 0, stime = 0;
