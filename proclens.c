@@ -239,7 +239,9 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
     while ((entry = readdir(dp))) {
         const char *d = entry->d_name;
         if (d[0] < '1' || d[0] > '9') continue;
-        int pid = (int)strtol(d, NULL, 10);
+        int pid = 0;
+        const char *s = d;
+        while (*s >= '0' && *s <= '9') pid = pid * 10 + (*s++ - '0');
         if (pid <= 0) continue;
         if (result.count >= *cap) {
             *cap = *cap ? *cap * 2 : 64;
