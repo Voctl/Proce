@@ -221,6 +221,7 @@ static void init_ncurses(void) {
 typedef struct {
     int count;
     unsigned long total_ram;
+    int changed;
 } ScanResult;
 
 static ScanResult scan_processes(Process **procs, const Process ***view,
@@ -323,6 +324,12 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
         display_n++;
     }
     result.count = display_n;
+
+    static int prev_display_n = -1;
+    static unsigned long prev_total = 0;
+    result.changed = (result.count != prev_display_n || result.total_ram != prev_total);
+    prev_display_n = result.count;
+    prev_total = result.total_ram;
 
     return result;
 }
@@ -688,6 +695,7 @@ int main(int argc, char **argv) {
                 ui.selected = display_n ? display_n - 1 : 0;
             if (ui.selected < 0) ui.selected = 0;
             need_scan = 0;
+            if (!resized && !scan.changed) continue;
         }
 
         static int last_interval = -1;
