@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -320,7 +321,7 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
     int display_n = 0;
     int filter_active = ui->filter[0] != '\0';
     for (int i = 0; i < result.count; i++) {
-        if (filter_active && !strstr(vp[i]->name, ui->filter)) continue;
+        if (filter_active && !strcasestr(vp[i]->name, ui->filter)) continue;
         if (display_n != i)
             vp[display_n] = vp[i];
         display_n++;
