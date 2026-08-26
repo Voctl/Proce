@@ -225,11 +225,12 @@ typedef struct {
     int count;
     unsigned long total_ram;
     int changed;
+    unsigned long long process_hash;
 } ScanResult;
 
 static ScanResult scan_processes(Process **procs, const Process ***view,
                                  int *cap, int *vcap, const UIState *ui) {
-    ScanResult result = {0, 0};
+    ScanResult result = {0, 0, 0, 0};
     read_file_num("/proc/loadavg", NULL, &load_avg);
     DIR *dp = opendir("/proc");
     if (unlikely(!dp)) return result;
@@ -253,6 +254,9 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
         if (parse_proc(pid, p) == 0 && p->rss_kb != 0) {
             p->pid = pid;
             result.total_ram += p->rss_kb;
+            result.process_hash ^= (unsigned long long)pid;
+            result.process_hash *= 1099511628211ull;
+            result.process_hash ^= p->rss_kb;
             result.count++;
         }
     }
@@ -340,18 +344,15 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
 
 enum { INPUT_NONE, INPUT_BREAK, INPUT_CONTINUE, INPUT_QUIT, INPUT_REDRAW };
 
-static unsigned long long snap_hash(const Process **v, int n, unsigned long total,
-                                    const UIState *ui) {
+static unsigned long long snap_hash(unsigned long long process_hash, int n,
+                                    unsigned long total, const UIState *ui) {
     unsigned long long h = 1469598103934665603ull;
 #define SNAP_MIX(x) do { h ^= (unsigned long long)(x); h *= 1099511628211ull; } while (0)
     SNAP_MIX(total);
     SNAP_MIX((unsigned)n);
     SNAP_MIX((unsigned)ui->selected);
     SNAP_MIX((unsigned)ui->sort_mode);
-    for (int i = 0; i < n; i++) {
-        SNAP_MIX((unsigned)v[i]->pid);
-        SNAP_MIX(v[i]->rss_kb);
-    }
+    SNAP_MIX(process_hash);
 #undef SNAP_MIX
     return h;
 }
@@ -672,6 +673,7 @@ int main(int argc, char **argv) {
     }
 
     unsigned long long last_hash = 0;
+    unsigned long long last_process_hash = 0;
     int need_scan = 1;
     int display_n = 0;
     unsigned long total_ram = 0;
@@ -695,6 +697,7 @@ int main(int argc, char **argv) {
             ScanResult scan = scan_processes(&procs, &view, &cap, &vcap, &ui);
             display_n = scan.count;
             total_ram = scan.total_ram;
+            last_process_hash = scan.process_hash;
             if (ui.selected >= display_n)
                 ui.selected = display_n ? display_n - 1 : 0;
             if (ui.selected < 0) ui.selected = 0;
@@ -703,7 +706,7 @@ int main(int argc, char **argv) {
         }
 
         static int last_interval = -1;
-        unsigned long long h = snap_hash(view, display_n, total_ram, &ui);
+        unsigned long long h = snap_hash(last_process_hash, display_n, total_ram, &ui);
         if (resized || h != last_hash) {
             last_hash = h;
             if (ui.interval_idx != last_interval) {
