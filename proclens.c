@@ -230,6 +230,7 @@ typedef struct {
     unsigned long long process_hash;
 } ScanResult;
 
+__attribute__((hot))
 static ScanResult scan_processes(Process **procs, const Process ***view,
                                  int *cap, int *vcap, const UIState *ui) {
     ScanResult result = {0, 0, 0, 0};
@@ -596,7 +597,8 @@ static void render_ui(const Process **procs, int display_n, unsigned long total_
     refresh();
 }
 
-static double absd(double d) {
+__attribute__((const, always_inline))
+static inline double absd(double d) {
     return d < 0 ? -d : d;
 }
 
