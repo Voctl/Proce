@@ -511,13 +511,13 @@ static void render_ui(const Process **procs, int display_n, unsigned long total_
     for (int i = 0; i < display_n && row < avail_rows; i++) {
         const Process *p = procs[i];
         int attr;
+        static const int alt_colors[] = {CP_WHITE, CP_YELLOW};
         if (i == ui->selected)
             attr = COLOR_PAIR(CP_HIGHLIGHT);
         else if (p->rss_kb > RSS_GIB)
             attr = COLOR_PAIR(CP_RED) | A_BOLD;
         else
-            attr = (i % 2 == 0) ? COLOR_PAIR(CP_WHITE)
-                                : COLOR_PAIR(CP_YELLOW);
+            attr = COLOR_PAIR(alt_colors[i & 1]);
 
         fmt_mem(mem, sizeof(mem), p->rss_kb);
         double mem_pct = (mem_total_kb != 0)
