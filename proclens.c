@@ -147,15 +147,14 @@ static int cmp_pid_asc(const void *a, const void *b) {
 }
 
 static int cmp_name_asc(const void *a, const void *b) {
-    const Process *pa = *(const Process *const *)a;
-    const Process *pb = *(const Process *const *)b;
-    return strcmp(pa->name, pb->name);
+    return strcmp((*(const Process *const *)a)->name,
+                  (*(const Process *const *)b)->name);
 }
 
 static int cmp_cpu_desc(const void *a, const void *b) {
     float fa = (*(const Process *const *)a)->cpu_pct;
     float fb = (*(const Process *const *)b)->cpu_pct;
-    return (fa < fb) - (fb < fa);
+    return (fa > fb) - (fa < fb);
 }
 
 static int (* const cmp_funcs[])(const void *, const void *) = {
