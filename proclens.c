@@ -379,14 +379,12 @@ static int handle_input(UIState *ui, const Process **procs, int display_n, int m
             } else if (ch == '\n' || ch == KEY_ENTER) {
                 ui->filter_active = 0;
             } else if (ch == KEY_BACKSPACE || ch == KEY_BS1 || ch == KEY_BS2) {
-                if (ui->filter_len > 0) {
+                if (ui->filter_len > 0)
                     ui->filter[--ui->filter_len] = '\0';
-                }
-            } else if (ch >= ASCII_MIN && ch <= ASCII_MAX) {
-                if (ui->filter_len < (int)sizeof(ui->filter) - 1) {
-                    ui->filter[ui->filter_len++] = (char)ch;
-                    ui->filter[ui->filter_len] = '\0';
-                }
+            } else if (ch >= ASCII_MIN && ch <= ASCII_MAX &&
+                       ui->filter_len < (int)sizeof(ui->filter) - 1) {
+                ui->filter[ui->filter_len++] = (char)ch;
+                ui->filter[ui->filter_len] = '\0';
             }
             return INPUT_REDRAW;
         }
