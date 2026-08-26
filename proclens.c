@@ -136,25 +136,25 @@ static int parse_proc(int pid, Process *restrict p) {
 }
 
 static int cmp_rss_desc(const void *a, const void *b) {
-    unsigned long ra = (*(const Process *const *)a)->rss_kb;
-    unsigned long rb = (*(const Process *const *)b)->rss_kb;
+    unsigned long ra = (*(const Process *const * __restrict__)a)->rss_kb;
+    unsigned long rb = (*(const Process *const * __restrict__)b)->rss_kb;
     return (rb > ra) - (rb < ra);
 }
 
 static int cmp_pid_asc(const void *a, const void *b) {
-    int pa = (*(const Process *const *)a)->pid;
-    int pb = (*(const Process *const *)b)->pid;
+    int pa = (*(const Process *const * __restrict__)a)->pid;
+    int pb = (*(const Process *const * __restrict__)b)->pid;
     return (pa > pb) - (pa < pb);
 }
 
 static int cmp_name_asc(const void *a, const void *b) {
-    return strcmp((*(const Process *const *)a)->name,
-                  (*(const Process *const *)b)->name);
+    return strcmp((*(const Process *const * __restrict__)a)->name,
+                  (*(const Process *const * __restrict__)b)->name);
 }
 
 static int cmp_cpu_desc(const void *a, const void *b) {
-    float fa = (*(const Process *const *)a)->cpu_pct;
-    float fb = (*(const Process *const *)b)->cpu_pct;
+    float fa = (*(const Process *const * __restrict__)a)->cpu_pct;
+    float fb = (*(const Process *const * __restrict__)b)->cpu_pct;
     return (fa > fb) - (fa < fb);
 }
 
