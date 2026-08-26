@@ -177,7 +177,9 @@ static void read_file_num(const char *path, const char *key, double *out) {
     if (key != NULL) {
         p = strstr(buf, key);
         if (p == NULL) return;
-        p += strlen(key);
+        while (*p && *p != ':') p++;
+        if (*p == ':') p++;
+        while (*p == ' ') p++;
     }
     *out = strtod(p, NULL);
 }
