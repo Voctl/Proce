@@ -85,9 +85,9 @@ static int cmp_sample_pid(const void *a, const void *b) {
     return (pa > pb) - (pa < pb);
 }
 
-/* /proc/<pid>/stat: "pid (comm) state ... rss" — status-dan ~4x kicik fayl */
 /* /proc/<pid>/stat: "pid (comm) state ... utime stime ... rss" */
-static int parse_proc(int pid, Process *restrict p) {
+__attribute__((always_inline))
+static inline int parse_proc(int pid, Process *restrict p) {
     char path[24], buf[1024];
     memcpy(path, "/proc/", 6);
     char *w = path + 6;
@@ -166,7 +166,8 @@ static const char * const sort_labels[] = {"RSS", "PID", "Name", "CPU"};
 static double mem_total_kb;
 static double load_avg;
 
-static void read_file_num(const char *path, const char *key, double *out) {
+__attribute__((always_inline))
+static inline void read_file_num(const char *path, const char *key, double *out) {
     int fd = open(path, O_RDONLY);
     if (fd < 0) return;
     char buf[256];
@@ -185,7 +186,8 @@ static void read_file_num(const char *path, const char *key, double *out) {
     *out = strtod(p, NULL);
 }
 
-static void fmt_mem(char *buf, size_t sz, unsigned long kb) {
+__attribute__((always_inline))
+static inline void fmt_mem(char *buf, size_t sz, unsigned long kb) {
     if (kb >= RSS_GIB) {
         unsigned int whole = (unsigned int)(kb / RSS_GIB);
         unsigned int frac = (unsigned int)((kb % RSS_GIB) * 100u / RSS_GIB);
