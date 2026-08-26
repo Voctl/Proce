@@ -266,16 +266,15 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
         Process *p = &arr[i];
         double pct = 0.0;
         if (dt > 0.0) {
-            int lo = 0, hi = prev_count - 1;
-            while (lo <= hi) {
-                int mid = lo + ((hi - lo) >> 1);
+            int lo = 0, hi = prev_count;
+            while (lo < hi) {
+                int mid = (lo + hi) >> 1;
                 if (prev_samples[mid].pid < p->pid) lo = mid + 1;
-                else if (prev_samples[mid].pid > p->pid) hi = mid - 1;
-                else {
-                    unsigned long d = p->cpu_ticks - prev_samples[mid].ticks;
-                    pct = (double)d / (dt * (double)hz) * 100.0;
-                    break;
-                }
+                else hi = mid;
+            }
+            if (lo < prev_count && prev_samples[lo].pid == p->pid) {
+                unsigned long d = p->cpu_ticks - prev_samples[lo].ticks;
+                pct = (double)d / (dt * (double)hz) * 100.0;
             }
         }
         if (pct < 0.0) pct = 0.0;
