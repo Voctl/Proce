@@ -479,15 +479,15 @@ static void render_ui(const Process **procs, int display_n, unsigned long total_
         cache_filter = ui->filter_active;
     }
 
-    char mem_fmt[24];
-    fmt_mem(mem_fmt, sizeof(mem_fmt), total_ram);
+    char mem[24];
+    fmt_mem(mem, sizeof(mem), total_ram);
 
     attrset(COLOR_PAIR(CP_GREEN) | A_BOLD);
     mvaddch(0, 0, ACS_ULCORNER);
     char hdr[128];
     int hdr_len = snprintf(hdr, sizeof(hdr),
                            " ProcLens v%s Procs: %d Total: %s L:%.2f Sort: %s %.1fs",
-                           VERSION, display_n, mem_fmt, load_avg,
+                           VERSION, display_n, mem, load_avg,
                            sort_labels[ui->sort_mode], intervals[ui->interval_idx]);
     if (hdr_len > maxx - 13) hdr_len = maxx - 13;
     if (hdr_len < 0) hdr_len = 0;
@@ -512,7 +512,6 @@ static void render_ui(const Process **procs, int display_n, unsigned long total_
     int avail_rows = maxy - 1;
     if (avail_rows > ROW_CACHE_MAX + 3)
         avail_rows = ROW_CACHE_MAX + 3;
-    char mem[24];
     for (int i = 0; i < display_n && row < avail_rows; i++) {
         const Process *p = procs[i];
         int attr;
