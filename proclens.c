@@ -123,14 +123,14 @@ static int parse_proc(int pid, Process *restrict p) {
 
     const char *q = rp + 1;
     unsigned long utime = 0, stime = 0;
+    char *end;
     for (int f = 1; f <= 22; f++) {
         while (*q == ' ') q++;
         if (unlikely(*q == '\0')) return -1;
-        const char *tok = q;
-        while (*q != ' ' && *q != '\0') q++;
-        if (f == 12) utime = strtoul(tok, NULL, 10);
-        else if (f == 13) stime = strtoul(tok, NULL, 10);
-        else if (f == 22) p->rss_kb = strtoul(tok, NULL, 10) * kb_per_page;
+        if (f == 12) { utime = strtoul(q, &end, 10); q = end; }
+        else if (f == 13) { stime = strtoul(q, &end, 10); q = end; }
+        else if (f == 22) { p->rss_kb = strtoul(q, NULL, 10) * kb_per_page; break; }
+        else { q += strcspn(q, " \0"); }
     }
     p->cpu_ticks = utime + stime;
     return 0;
