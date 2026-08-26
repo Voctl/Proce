@@ -525,18 +525,20 @@ static void render_ui(const Process **procs, int display_n, unsigned long total_
         double mem_pct = (mem_total_kb != 0)
                              ? (double)p->rss_kb * 100.0 / (double)mem_total_kb
                              : 0.0;
-        char line[96];
-        snprintf(line, sizeof(line), "%-7d %5.1f %4.1f %11s  %s",
-                 p->pid, (double)p->cpu_pct, mem_pct, mem, p->name);
 
         RowCache *c = &row_cache[row];
-        if (!c->used || c->attr != attr || strcmp(c->txt, line) != 0) {
-            attrset(attr);
-            mvprintw(row, 2, "%s", line);
-            clrtoeol();
-            attrset(A_NORMAL);
-            memcpy(c->txt, line, sizeof(c->txt));
-            c->attr = attr;
+        if (!c->used || c->attr != attr) {
+            char line[96];
+            snprintf(line, sizeof(line), "%-7d %5.1f %4.1f %11s  %s",
+                     p->pid, (double)p->cpu_pct, mem_pct, mem, p->name);
+            if (!c->used || strcmp(c->txt, line) != 0) {
+                attrset(attr);
+                mvprintw(row, 2, "%s", line);
+                clrtoeol();
+                attrset(A_NORMAL);
+                memcpy(c->txt, line, sizeof(c->txt));
+                c->attr = attr;
+            }
             c->used = 1;
         }
         row++;
