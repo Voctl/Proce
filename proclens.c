@@ -13,10 +13,10 @@
 #define VERSION "1.0.0"
 
 typedef struct {
-    unsigned long rss_kb;
-    unsigned long cpu_ticks;
     int pid;
     float cpu_pct;
+    unsigned long rss_kb;
+    unsigned long cpu_ticks;
     char name[NAME_MAX_LEN + 1];
 } Process;
 
