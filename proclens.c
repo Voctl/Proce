@@ -298,13 +298,13 @@ static ScanResult scan_processes(Process **procs, const Process ***view,
     last_scan_time = now;
 
     if (result.count > *vcap) {
-        const Process **tmpv = realloc(*view, (size_t)*cap * sizeof(*tmpv));
+        const Process **tmpv = realloc(*view, (size_t)result.count * sizeof(*tmpv));
         if (unlikely(!tmpv)) {
             result.count = 0;
             return result;
         }
         *view = tmpv;
-        *vcap = *cap;
+        *vcap = result.count;
     }
 
     const Process **vp = *view;
