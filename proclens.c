@@ -184,11 +184,15 @@ static void read_file_num(const char *path, const char *key, double *out) {
 }
 
 static void fmt_mem(char *buf, size_t sz, unsigned long kb) {
-    if (kb >= RSS_GIB)
-        snprintf(buf, sz, "%.2f GiB", (double)kb / (double)RSS_GIB);
-    else if (kb >= RSS_MIB)
-        snprintf(buf, sz, "%.1f MiB", (double)kb / (double)RSS_MIB);
-    else
+    if (kb >= RSS_GIB) {
+        unsigned int whole = (unsigned int)(kb / RSS_GIB);
+        unsigned int frac = (unsigned int)((kb % RSS_GIB) * 100u / RSS_GIB);
+        snprintf(buf, sz, "%u.%02u GiB", whole, frac);
+    } else if (kb >= RSS_MIB) {
+        unsigned int whole = (unsigned int)(kb / RSS_MIB);
+        unsigned int frac = (unsigned int)((kb % RSS_MIB) * 10u / RSS_MIB);
+        snprintf(buf, sz, "%u.%u MiB", whole, frac);
+    } else
         snprintf(buf, sz, "%lu KiB", kb);
 }
 
