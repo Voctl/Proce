@@ -1,31 +1,31 @@
 proclens - tiny process viewer
 =============================
 
-proclens is a minimal process viewer for Linux. It reads /proc directly and
-shows what is running, live. No daemon, no config, no dependencies beyond
+proclens is a minimal process viewer for linux. it reads /proc directly and
+shows what is running, live. no daemon, no config, no dependencies beyond
 ncurses.
 
-Build
+build
 -----
 
 make
 
-Usage
+usage
 -----
 
 ./proclens [-d sec] [-s rss|pid|name|cpu] [-f str] [-v]
 
-Keys
+keys
 ----
 
 j / ↓      down        ↑        up
-PgUp/PgDn  page         g/Home   top
-G/End      end          s        cycle sort
-/          filter       Esc      clear filter
+pgup/pgdn  page         g/home   top
+g/end      end          s        cycle sort
+/          filter       esc      clear filter
 + / -      interval     ?        help
 k          kill (y)     q        quit
 
-License
+license
 -------
 
-GPLv3. See LICENSE.
+gplv3. see license.
